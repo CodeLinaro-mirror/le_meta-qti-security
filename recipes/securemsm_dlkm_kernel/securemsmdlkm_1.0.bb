@@ -158,7 +158,7 @@ do_install() {
     fi
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-tzlog', 'true', 'false', d)}; then
-        ln -sf ${systemd_unitdir}/system/qrng.service ${D}${systemd_unitdir}/system/multi-user.target.wants/tz_log.service
+        ln -sf ${systemd_unitdir}/system/tz_log.service ${D}${systemd_unitdir}/system/multi-user.target.wants/tz_log.service
     fi
 
     if ${@bb.utils.contains_any('MACHINE_FEATURES', 'qti-vm qti-vm-tele', 'false', 'true', d)}; then
