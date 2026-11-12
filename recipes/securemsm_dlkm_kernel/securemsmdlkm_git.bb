@@ -25,7 +25,7 @@ SRC_URI    +=  "file://tz_log.service"
 SRC_URI    +=  "file://smmu_proxy.service"
 SRC_URI    +=  "file://qseecom.service"
 
-S = "${WORKDIR}/vendor/qcom/opensource/securemsm-kernel"
+S = "${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel"
 
 EXTRA_OEMAKE += "TARGET_SUPPORT=${BASEMACHINE}"
 EXT_KP_MODULES = "${@os.path.relpath("${S}","${KERNEL_PLATFORM_PATH}")}"
@@ -59,7 +59,7 @@ do_compile() {
     ENABLE_DDK_BUILD=${DDK_BUILD} \
     TARGET_BOARD_PLATFORM=${TARGET_BOARD_PLATFORM} \
     VARIANT=${KERNEL_DEFCONFIG_VARIANT} \
-    MODULE_OUT=${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out \
+    MODULE_OUT=${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out \
     KERNEL_KIT=${KERNEL_OUT_PATH}/ \
     OUT_DIR=${KERNEL_OUT_PATH}/ \
     ./build/build_module.sh
@@ -67,98 +67,98 @@ do_compile() {
 
 do_strip_and_sign_modules() {
 
-    install -m 0755 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/smcinvoke_dlkm.ko -D ${WORKDIR}/smcinvoke.ko
+    install -m 0755 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/smcinvoke_dlkm.ko -D ${UNPACKDIR}/smcinvoke.ko
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-qseecom', 'true', 'false', d)}; then
-        install -m 0755 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qseecom_dlkm.ko -D ${WORKDIR}/qseecom.ko
+        install -m 0755 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qseecom_dlkm.ko -D ${UNPACKDIR}/qseecom.ko
     fi
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-tzlog', 'true', 'false', d)}; then
-        install -m 0755 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/tz_log_dlkm.ko -D ${WORKDIR}/tz_log.ko
+        install -m 0755 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/tz_log_dlkm.ko -D ${UNPACKDIR}/tz_log.ko
     fi
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-tmecom', 'true', 'false', d)}; then
-        install -m 0755 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/tmecom-intf_dlkm.ko -D ${WORKDIR}/tmecom.ko
+        install -m 0755 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/tmecom-intf_dlkm.ko -D ${UNPACKDIR}/tmecom.ko
     fi
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-crypto', 'true', 'false', d)}; then
-        install -m 0755 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qce50_dlkm.ko -D ${WORKDIR}/qce50.ko
-        install -m 0755 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qcedev-mod_dlkm.ko -D ${WORKDIR}/qcedev-mod.ko
-        install -m 0755 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qrng_dlkm.ko -D ${WORKDIR}/msm-rng.ko
+        install -m 0755 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qce50_dlkm.ko -D ${UNPACKDIR}/qce50.ko
+        install -m 0755 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qcedev-mod_dlkm.ko -D ${UNPACKDIR}/qcedev-mod.ko
+        install -m 0755 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qrng_dlkm.ko -D ${UNPACKDIR}/msm-rng.ko
     fi
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-smmu-proxy', 'true', 'false', d)}; then
-        install -m 0755 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/smmu_proxy_dlkm.ko -D ${WORKDIR}/smmu_proxy.ko
+        install -m 0755 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/smmu_proxy_dlkm.ko -D ${UNPACKDIR}/smmu_proxy.ko
     fi
 
     # strip debug symbols and sign the module
-    ${STAGING_DIR_NATIVE}/usr/libexec/aarch64-oe-linux/gcc/aarch64-oe-linux/${STRIP_VERSION}/strip \
-        --strip-debug ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/smcinvoke_dlkm.ko
+    ${STRIP} \
+        --strip-debug ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/smcinvoke_dlkm.ko
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-qseecom', 'true', 'false', d)}; then
-    ${STAGING_DIR_NATIVE}/usr/libexec/aarch64-oe-linux/gcc/aarch64-oe-linux/${STRIP_VERSION}/strip \
-        --strip-debug ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qseecom_dlkm.ko
+    ${STRIP} \
+        --strip-debug ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qseecom_dlkm.ko
     fi
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-tzlog', 'true', 'false', d)}; then
-    ${STAGING_DIR_NATIVE}/usr/libexec/aarch64-oe-linux/gcc/aarch64-oe-linux/${STRIP_VERSION}/strip \
-        --strip-debug ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/tz_log_dlkm.ko
+    ${STRIP} \
+        --strip-debug ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/tz_log_dlkm.ko
     fi
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-tmecom', 'true', 'false', d)}; then
-        ${STAGING_DIR_NATIVE}/usr/libexec/aarch64-oe-linux/gcc/aarch64-oe-linux/${STRIP_VERSION}/strip \
-            --strip-debug ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/tmecom-intf_dlkm.ko
+        ${STRIP} \
+            --strip-debug ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/tmecom-intf_dlkm.ko
     fi
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-crypto', 'true', 'false', d)}; then
-    ${STAGING_DIR_NATIVE}/usr/libexec/aarch64-oe-linux/gcc/aarch64-oe-linux/${STRIP_VERSION}/strip \
-        --strip-debug ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qce50_dlkm.ko
-    ${STAGING_DIR_NATIVE}/usr/libexec/aarch64-oe-linux/gcc/aarch64-oe-linux/${STRIP_VERSION}/strip \
-        --strip-debug ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qcedev-mod_dlkm.ko
-    ${STAGING_DIR_NATIVE}/usr/libexec/aarch64-oe-linux/gcc/aarch64-oe-linux/${STRIP_VERSION}/strip \
-        --strip-debug ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qrng_dlkm.ko
+    ${STRIP} \
+        --strip-debug ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qce50_dlkm.ko
+    ${STRIP} \
+        --strip-debug ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qcedev-mod_dlkm.ko
+    ${STRIP} \
+        --strip-debug ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qrng_dlkm.ko
     fi
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-smmu-proxy', 'true', 'false', d)}; then
-    ${STAGING_DIR_NATIVE}/usr/libexec/aarch64-oe-linux/gcc/aarch64-oe-linux/${STRIP_VERSION}/strip \
-        --strip-debug ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/smmu_proxy_dlkm.ko
+    ${STRIP} \
+        --strip-debug ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/smmu_proxy_dlkm.ko
     fi
 
 
     # Since 5.10+ kernel with Techpack enabled SPs, module signing is no longer mandated, skipping.
     if ${@bb.utils.contains_any('BASEMACHINE', 'qrb5165 kalama qcs40x pineapple sdmsteppe pebble', 'false', 'true', d)}; then
         LD_LIBRARY_PATH=${LD_PATH} ${KERNEL_PREBUILT_PATH}/${SIGN_PATH}/sign-file ${MODULE_SIGN_HASH} ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.pem \
-        ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.x509 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/smcinvoke_dlkm.ko
+        ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.x509 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/smcinvoke_dlkm.ko
 
         if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-qseecom', 'true', 'false', d)}; then
         LD_LIBRARY_PATH=${LD_PATH} ${KERNEL_PREBUILT_PATH}/${SIGN_PATH}/sign-file ${MODULE_SIGN_HASH} ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.pem \
-            ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.x509 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qseecom_dlkm.ko
+            ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.x509 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qseecom_dlkm.ko
         fi
 
         if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-tzlog', 'true', 'false', d)}; then
         LD_LIBRARY_PATH=${LD_PATH} ${KERNEL_PREBUILT_PATH}/${SIGN_PATH}/sign-file ${MODULE_SIGN_HASH} ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.pem \
-            ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.x509 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/tz_log_dlkm.ko
+            ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.x509 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/tz_log_dlkm.ko
         fi
 
         if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-tmecom', 'true', 'false', d)}; then
         LD_LIBRARY_PATH=${LD_PATH} ${KERNEL_PREBUILT_PATH}/${SIGN_PATH}/sign-file sha1 ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.pem \
-            ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.x509 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/tmecom-intf_dlkm.ko
+            ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.x509 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/tmecom-intf_dlkm.ko
         fi
 
         if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-crypto', 'true', 'false', d)}; then
         LD_LIBRARY_PATH=${LD_PATH} ${KERNEL_PREBUILT_PATH}/${SIGN_PATH}/sign-file ${MODULE_SIGN_HASH} ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.pem \
-            ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.x509 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qce50_dlkm.ko
+            ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.x509 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qce50_dlkm.ko
         LD_LIBRARY_PATH=${LD_PATH} ${KERNEL_PREBUILT_PATH}/${SIGN_PATH}/sign-file ${MODULE_SIGN_HASH} ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.pem \
-            ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.x509 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qcedev-mod_dlkm.ko
+            ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.x509 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qcedev-mod_dlkm.ko
         LD_LIBRARY_PATH=${LD_PATH} ${KERNEL_PREBUILT_PATH}/${SIGN_PATH}/sign-file ${MODULE_SIGN_HASH} ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.pem \
-            ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.x509 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qrng_dlkm.ko
+            ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.x509 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qrng_dlkm.ko
         LD_LIBRARY_PATH=${LD_PATH} ${KERNEL_PREBUILT_PATH}/${SIGN_PATH}/sign-file ${MODULE_SIGN_HASH} ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.pem \
-            ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.x509 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/tz_log_dlkm.ko
+            ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.x509 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/tz_log_dlkm.ko
         fi
 
         if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-smmu-proxy', 'true', 'false', d)}; then
         LD_LIBRARY_PATH=${LD_PATH} ${KERNEL_PREBUILT_PATH}/${SIGN_PATH}/sign-file ${MODULE_SIGN_HASH} ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.pem \
-            ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.x509 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/smmu_proxy_dlkm.ko
+            ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.x509 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/smmu_proxy_dlkm.ko
         fi
     fi
 
@@ -173,59 +173,59 @@ do_install() {
     install -d ${D}/usr/include/
     install -d ${D}/usr/lib/modules/
 
-    install -d ${D}${nonarch_base_libdir}/modules/${KERNEL_VERSION}/extra/
-    install -m 0644 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/smcinvoke_dlkm.ko ${D}${nonarch_base_libdir}/modules/${KERNEL_VERSION}/extra/smcinvoke.ko
-    install -m 0644 ${WORKDIR}/smcinvoke.service -D ${D}${systemd_unitdir}/system/smcinvoke.service
+    cp -rp ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/smcinvoke_dlkm.ko ${D}${libdir}/modules/smcinvoke.ko
+    chown 0:0 ${D}${libdir}/modules/smcinvoke.ko
+    install -m 0644 ${UNPACKDIR}/smcinvoke.service -D ${D}${systemd_unitdir}/system/smcinvoke.service
 
     # /etc folder execute file/permission is disallow hence start_smcinvoke_le is move to /usr/sbin
-    if ${@bb.utils.contains_any('BASEMACHINE', 'vienna alor pebble', 'true', 'false', d)}; then
+    if ${@bb.utils.contains_any('BASEMACHINE', 'vienna alor pebble kalama', 'true', 'false', d)}; then
         install -d ${D}${sbindir}/initscripts
-        install -m 0755 ${WORKDIR}/start_smcinvoke_le ${D}${sbindir}/initscripts
+        install -m 0755 ${UNPACKDIR}/start_smcinvoke_le ${D}${sbindir}/initscripts
         sed -i 's|^ExecStart=/etc|ExecStart=/usr/sbin|' ${D}${systemd_unitdir}/system/smcinvoke.service
         sed -i 's|^ExecStop=/etc|ExecStop=/usr/sbin|' ${D}${systemd_unitdir}/system/smcinvoke.service
         sed -i 's|^SourcePath=/etc|SourcePath=/usr/sbin|' ${D}${systemd_unitdir}/system/smcinvoke.service
     else
         install -d ${D}${sysconfdir}/initscripts
-        install -m 0755 ${WORKDIR}/start_smcinvoke_le ${D}${sysconfdir}/initscripts
+        install -m 0755 ${UNPACKDIR}/start_smcinvoke_le ${D}${sysconfdir}/initscripts
     fi
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-qseecom', 'true', 'false', d)}; then
-        install -m 0755 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qseecom_dlkm.ko -D ${D}${libdir}/modules/${KERNEL_VERSION}/qseecom.ko
+        install -m 0755 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qseecom_dlkm.ko -D ${D}${libdir}/modules/${KERNEL_VERSION}/qseecom.ko
         install -d ${D}${sysconfdir}/modules-load.d/
         echo "qseecom" >> 01-qseecom.conf
         install -m 0644 01-qseecom.conf ${D}${sysconfdir}/modules-load.d/01-qseecom.conf
     fi
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-tzlog', 'true', 'false', d)}; then
-        install -m 0755 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/tz_log_dlkm.ko -D ${D}${libdir}/modules/tz_log.ko
-        install -m 0644 ${WORKDIR}/tz_log.service -D ${D}${systemd_unitdir}/system/tz_log.service
+        install -m 0755 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/tz_log_dlkm.ko -D ${D}${libdir}/modules/tz_log.ko
+        install -m 0644 ${UNPACKDIR}/tz_log.service -D ${D}${systemd_unitdir}/system/tz_log.service
     fi
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-tmecom', 'true', 'false', d)}; then
-        install -m 0755 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/tmecom-intf_dlkm.ko -D ${D}${libdir}/modules/tmecom.ko
+        install -m 0755 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/tmecom-intf_dlkm.ko -D ${D}${libdir}/modules/tmecom.ko
         sed -i '/^ExecStart=/i ExecStartPre=/sbin/insmod /usr/lib/modules/tmecom.ko' ${D}${systemd_unitdir}/system/tz_log.service
         sed -i 's|^ExecStop=/sbin/rmmod tz_log_dlkm|ExecStop=/sbin/rmmod tz_log_dlkm tmecom-intf_dlkm|' ${D}${systemd_unitdir}/system/tz_log.service
     fi
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-crypto', 'true', 'false', d)}; then
-        install -m 0755 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qce50_dlkm.ko -D ${D}${libdir}/modules/qce50.ko
-        install -m 0755 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qcedev-mod_dlkm.ko -D ${D}${libdir}/modules/qcedev-mod.ko
-        install -m 0644 ${WORKDIR}/qcedev.service -D ${D}${systemd_unitdir}/system/qcedev.service
-        install -m 0755 ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qrng_dlkm.ko -D ${D}${libdir}/modules/msm-rng.ko
-        install -m 0644 ${WORKDIR}/qrng.service -D ${D}${systemd_unitdir}/system/qrng.service
+        install -m 0755 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qce50_dlkm.ko -D ${D}${libdir}/modules/qce50.ko
+        install -m 0755 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qcedev-mod_dlkm.ko -D ${D}${libdir}/modules/qcedev-mod.ko
+        install -m 0644 ${UNPACKDIR}/qcedev.service -D ${D}${systemd_unitdir}/system/qcedev.service
+        install -m 0755 ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/qrng_dlkm.ko -D ${D}${libdir}/modules/msm-rng.ko
+        install -m 0644 ${UNPACKDIR}/qrng.service -D ${D}${systemd_unitdir}/system/qrng.service
     fi
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-smmu-proxy', 'true', 'false', d)}; then
-        cp -rp ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel-out/smmu_proxy_dlkm.ko ${D}${libdir}/modules/smmu_proxy.ko
+        cp -rp ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel-out/smmu_proxy_dlkm.ko ${D}${libdir}/modules/smmu_proxy.ko
         chown 0:0 ${D}${libdir}/modules/smmu_proxy.ko
-        install -m 0644 ${WORKDIR}/smmu_proxy.service -D ${D}${systemd_unitdir}/system/smmu_proxy.service
+        install -m 0644 ${UNPACKDIR}/smmu_proxy.service -D ${D}${systemd_unitdir}/system/smmu_proxy.service
     fi
 
-    cp -r ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel/linux/ ${D}/usr/include/linux/
-    cp -r ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel/include/uapi/linux/qseecom.h ${D}/usr/include/linux/
-    cp -r ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel/include/uapi/linux/qseecom_api.h ${D}/usr/include/linux/
-    cp -r ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel/include/linux/ ${D}/usr/include/
-    cp -r ${WORKDIR}/vendor/qcom/opensource/securemsm-kernel/smmu-proxy/include/uapi/linux ${D}/usr/include/
+    cp -r ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel/linux/ ${D}/usr/include/linux/
+    cp -r ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel/include/uapi/linux/qseecom.h ${D}/usr/include/linux/
+    cp -r ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel/include/uapi/linux/qseecom_api.h ${D}/usr/include/linux/
+    cp -r ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel/include/linux/ ${D}/usr/include/
+    cp -r ${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel/smmu-proxy/include/uapi/linux ${D}/usr/include/
     ln -sf ${systemd_unitdir}/system/smcinvoke.service ${D}${systemd_unitdir}/system/multi-user.target.wants/smcinvoke.service
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-tzlog', 'true', 'false', d)}; then
@@ -258,5 +258,6 @@ FILES:${PN} += "${libdir}/modules/*"
 FILES:${PN} += "${nonarch_base_libdir}/modules/${KERNEL_VERSION}/extra/smcinvoke.ko"
 
 INSANE_SKIP:${PN} += "installed-vs-shipped"
+
 
 RM_WORK_EXCLUDE += "${PN}"

@@ -7,7 +7,7 @@ inherit linux-kernel-base module
 
 PR = "r0"
 
-COMPATIBLE_MACHINE = "pebble"
+COMPATIBLE_MACHINE = "pebble kalama"
 DEFAULT_PREFERENCE = "-1"
 
 DEPENDS += "bc-native bison-native virtual/kernel virtual/kernel-toolchain-native linux-msm-headers"
@@ -24,7 +24,7 @@ SRC_URI    +=  "file://tz_log.service"
 SRC_URI    +=  "file://smmu_proxy.service"
 SRC_URI    +=  "file://qseecom.service"
 
-S = "${WORKDIR}/vendor/qcom/opensource/securemsm-kernel"
+S = "${UNPACKDIR}/vendor/qcom/opensource/securemsm-kernel"
 PROVIDES = "kernel-module-securemsmdlkm"
 
 DLKM_RPROVIDES_MAP += "kernel-module-tmecom-${KERNEL_VERSION}:kernel-module-tmecom-intf-dlkm-${KERNEL_VERSION}"
@@ -68,28 +68,28 @@ do_configure() {
 
 do_strip_and_sign_modules() {
 
-    install -m 0755 ${S}/smcinvoke_dlkm.ko -D ${WORKDIR}/smcinvoke.ko
+    install -m 0755 ${S}/smcinvoke_dlkm.ko -D ${UNPACKDIR}/smcinvoke.ko
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-qseecom', 'true', 'false', d)}; then
-        install -m 0755 ${S}/qseecom_dlkm.ko -D ${WORKDIR}/qseecom.ko
+        install -m 0755 ${S}/qseecom_dlkm.ko -D ${UNPACKDIR}/qseecom.ko
     fi
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-tzlog', 'true', 'false', d)}; then
-        install -m 0755 ${S}/tz_log_dlkm.ko -D ${WORKDIR}/tz_log.ko
+        install -m 0755 ${S}/tz_log_dlkm.ko -D ${UNPACKDIR}/tz_log.ko
     fi
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-tmecom', 'true', 'false', d)}; then
-        install -m 0755 ${S}/tmecom-intf_dlkm.ko -D ${WORKDIR}/tmecom-intf.ko
+        install -m 0755 ${S}/tmecom-intf_dlkm.ko -D ${UNPACKDIR}/tmecom-intf.ko
     fi
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-crypto', 'true', 'false', d)}; then
-        install -m 0755 ${S}/qce50_dlkm.ko -D ${WORKDIR}/qce50.ko
-        install -m 0755 ${S}/qcedev-mod_dlkm.ko -D ${WORKDIR}/qcedev-mod.ko
-        install -m 0755 ${S}/qrng_dlkm.ko -D ${WORKDIR}/msm-rng.ko
+        install -m 0755 ${S}/qce50_dlkm.ko -D ${UNPACKDIR}/qce50.ko
+        install -m 0755 ${S}/qcedev-mod_dlkm.ko -D ${UNPACKDIR}/qcedev-mod.ko
+        install -m 0755 ${S}/qrng_dlkm.ko -D ${UNPACKDIR}/msm-rng.ko
     fi
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-smmu-proxy', 'true', 'false', d)}; then
-        install -m 0755 ${S}/smmu_proxy_dlkm.ko -D ${WORKDIR}/smmu_proxy.ko
+        install -m 0755 ${S}/smmu_proxy_dlkm.ko -D ${UNPACKDIR}/smmu_proxy.ko
     fi
 
     # strip debug symbols and sign the module
@@ -173,21 +173,20 @@ do_install() {
     install -d ${D}/usr/include/
     install -d ${D}/usr/lib/modules/
 
-    install -d ${D}${nonarch_base_libdir}/modules/${KERNEL_VERSION}/extra/
-    install -m 0644 ${S}/smcinvoke_dlkm.ko \
-        ${D}${nonarch_base_libdir}/modules/${KERNEL_VERSION}/extra/smcinvoke.ko
-    install -m 0644 ${WORKDIR}/smcinvoke.service -D ${D}${systemd_unitdir}/system/smcinvoke.service
+    cp -rp ${S}/smcinvoke_dlkm.ko ${D}${libdir}/modules/smcinvoke.ko
+    chown 0:0 ${D}${libdir}/modules/smcinvoke.ko
+    install -m 0644 ${UNPACKDIR}/smcinvoke.service -D ${D}${systemd_unitdir}/system/smcinvoke.service
 
     # /etc folder execute file/permission is disallow hence start_smcinvoke_le is move to /usr/sbin
-    if ${@bb.utils.contains_any('BASEMACHINE', 'vienna alor pebble', 'true', 'false', d)}; then
+    if ${@bb.utils.contains_any('BASEMACHINE', 'vienna alor pebble kalama', 'true', 'false', d)}; then
         install -d ${D}${sbindir}/initscripts
-        install -m 0755 ${WORKDIR}/start_smcinvoke_le ${D}${sbindir}/initscripts
+        install -m 0755 ${UNPACKDIR}/start_smcinvoke_le ${D}${sbindir}/initscripts
         sed -i 's|^ExecStart=/etc|ExecStart=/usr/sbin|' ${D}${systemd_unitdir}/system/smcinvoke.service
         sed -i 's|^ExecStop=/etc|ExecStop=/usr/sbin|' ${D}${systemd_unitdir}/system/smcinvoke.service
         sed -i 's|^SourcePath=/etc|SourcePath=/usr/sbin|' ${D}${systemd_unitdir}/system/smcinvoke.service
     else
         install -d ${D}${sysconfdir}/initscripts
-        install -m 0755 ${WORKDIR}/start_smcinvoke_le ${D}${sysconfdir}/initscripts
+        install -m 0755 ${UNPACKDIR}/start_smcinvoke_le ${D}${sysconfdir}/initscripts
     fi
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-qseecom', 'true', 'false', d)}; then
@@ -199,7 +198,7 @@ do_install() {
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-tzlog', 'true', 'false', d)}; then
         install -m 0755 ${S}/tz_log_dlkm.ko -D ${D}${libdir}/modules/tz_log.ko
-        install -m 0644 ${WORKDIR}/tz_log.service -D ${D}${systemd_unitdir}/system/tz_log.service
+        install -m 0644 ${UNPACKDIR}/tz_log.service -D ${D}${systemd_unitdir}/system/tz_log.service
         install -m 0755 ${S}/tmecom-intf_dlkm.ko -D ${D}${libdir}/modules/tmecom-intf.ko
     fi
 
@@ -211,15 +210,15 @@ do_install() {
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-crypto', 'true', 'false', d)}; then
         install -m 0755 ${S}/qce50_dlkm.ko -D ${D}${libdir}/modules/qce50.ko
         install -m 0755 ${S}/qcedev-mod_dlkm.ko -D ${D}${libdir}/modules/qcedev-mod.ko
-        install -m 0644 ${WORKDIR}/qcedev.service -D ${D}${systemd_unitdir}/system/qcedev.service
+        install -m 0644 ${UNPACKDIR}/qcedev.service -D ${D}${systemd_unitdir}/system/qcedev.service
         install -m 0755 ${S}/qrng_dlkm.ko -D ${D}${libdir}/modules/msm-rng.ko
-        install -m 0644 ${WORKDIR}/qrng.service -D ${D}${systemd_unitdir}/system/qrng.service
+        install -m 0644 ${UNPACKDIR}/qrng.service -D ${D}${systemd_unitdir}/system/qrng.service
     fi
 
     if ${@bb.utils.contains('MACHINE_FEATURES', 'qti-smmu-proxy', 'true', 'false', d)}; then
         cp -rp ${S}/smmu_proxy_dlkm.ko ${D}${libdir}/modules/smmu_proxy.ko
         chown 0:0 ${D}${libdir}/modules/smmu_proxy.ko
-        install -m 0644 ${WORKDIR}/smmu_proxy.service -D ${D}${systemd_unitdir}/system/smmu_proxy.service
+        install -m 0644 ${UNPACKDIR}/smmu_proxy.service -D ${D}${systemd_unitdir}/system/smmu_proxy.service
     fi
 
     cp -r ${S}/linux/ ${D}/usr/include/linux/

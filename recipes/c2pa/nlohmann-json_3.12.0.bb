@@ -7,7 +7,7 @@ PV = "3.12.0"
 SRC_URI = "git://github.com/nlohmann/json.git;branch=master"
 SRCREV = "55f93686c01528224f448c19128836e7df245f72"
 
-S = "${WORKDIR}/git"
+S = "${UNPACKDIR}/git"
 
 do_install() {
     install -d ${D}${includedir}

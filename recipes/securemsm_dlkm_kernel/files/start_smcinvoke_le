@@ -71,6 +71,8 @@ case "$1" in
 
 	echo "smcinvoke:start/load" > /dev/kmsg
 
+	insmod $MODULE_BASE/smcinvoke.ko
+
 	modprobe "$MODULE_NAME"
 	echo "done loading smcinvoke_kernel module"
 	;;

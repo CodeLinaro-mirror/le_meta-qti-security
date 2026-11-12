@@ -8,8 +8,8 @@ LIC_FILES_CHKSUM = "file://LICENSE;md5=635040556244c38145c5162ad045836d"
 SRC_URI = "git://github.com/TRUEPIC/cborg.git;branch=master"
 SRCREV = "2692a1b57e86ce6df6adb6a4499c578aa56a4bdc"
 
-S = "${WORKDIR}/git"
-B = "${WORKDIR}/build"
+S = "${UNPACKDIR}/git"
+B = "${UNPACKDIR}/build"
 
 CXXFLAGS += "-std=c++11 -O2"
 

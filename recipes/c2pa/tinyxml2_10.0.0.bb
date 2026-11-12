@@ -7,7 +7,7 @@ PV = "10.0.0"
 SRC_URI = "git://github.com/leethomason/tinyxml2.git;branch=master"
 SRCREV = "321ea883b7190d4e85cae5512a12e5eaa8f8731f"
 
-S = "${WORKDIR}/git"
+S = "${UNPACKDIR}/git"
 
 EXTRA_OECMAKE = "-DBUILD_SHARED_LIBS=ON"
 
@@ -21,5 +21,5 @@ do_install() {
     ln -s libtinyxml2.so.${PV} ${D}${libdir}/libtinyxml2.so
 }
 
-FILES_${PN} += "${libdir}/libtinyxml2.so.*"
-FILES_${PN}-dev += "${includedir}/tinyxml2.h ${libdir}/libtinyxml2.so"
+FILES:${PN} += "${libdir}/libtinyxml2.so.*"
+FILES:${PN}-dev += "${includedir}/tinyxml2.h ${libdir}/libtinyxml2.so"

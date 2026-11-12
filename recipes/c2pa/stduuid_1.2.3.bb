@@ -7,7 +7,7 @@ PV = "1.2.3"
 SRC_URI = "git://github.com/mariusbancila/stduuid;branch=master"
 SRCREV = "3afe7193facd5d674de709fccc44d5055e144d7a"
 
-S = "${WORKDIR}/git"
+S = "${UNPACKDIR}/git"
 
 do_install() {
     install -d ${D}${includedir}/gsl
@@ -15,4 +15,4 @@ do_install() {
     cp -r ${S}/gsl/* ${D}${includedir}/gsl
 }
 
-FILES_${PN}-dev += "uuid.h /gsl"
+FILES:${PN}-dev += "uuid.h /gsl"

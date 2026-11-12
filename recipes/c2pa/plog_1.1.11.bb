@@ -7,11 +7,11 @@ PV = "1.1.11"
 SRC_URI = "git://github.com/SergiusTheBest/plog;branch=master"
 SRCREV = "9c7ce5494d585031fab2b1685ed36ba0ffdbf45a"
 
-S = "${WORKDIR}/git"
+S = "${UNPACKDIR}/git"
 
 do_install() {
     install -d ${D}${includedir}
     cp -r ${S}/include/* ${D}${includedir}/
 }
 
-FILES_${PN}-dev += "/plog"
+FILES:${PN}-dev += "/plog"
