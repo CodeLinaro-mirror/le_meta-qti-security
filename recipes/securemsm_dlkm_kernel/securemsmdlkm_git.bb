@@ -298,4 +298,6 @@ FILES:${PN} += "${@bb.utils.contains('MACHINE_FEATURES', 'qti-tzlog', "${systemd
 FILES:${PN} += "${libdir}/modules/*"
 FILES:${PN} += "${nonarch_base_libdir}/modules/${KERNEL_VERSION}/extra/smcinvoke.ko"
 
+INSANE_SKIP:${PN} += "installed-vs-shipped"
+
 RM_WORK_EXCLUDE += "${PN}"
